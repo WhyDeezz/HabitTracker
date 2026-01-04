@@ -1,4 +1,4 @@
-import { Flame, Settings, Plus, Check } from 'lucide-react';
+import { Flame, Plus, Check, Menu } from 'lucide-react';
 import { motion } from 'motion/react';
 import { HabitCard } from './HabitCard';
 import { MentalModelCard } from './MentalModelCard';
@@ -37,9 +37,9 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
         </div>
         <button 
           onClick={() => onNavigate('profile')}
-          className="p-2 hover:bg-[#2a1f19] rounded-lg transition-colors"
+          className="p-2 -mr-2 hover:bg-[#2a1f19] rounded-lg text-[#8a7a6e] hover:text-white transition-colors"
         >
-          <Settings size={24} className="text-[#b5a79a]" />
+          <Menu size={24} />
         </button>
       </div>
 

@@ -1,5 +1,4 @@
 import {
-  ChevronLeft,
   Bell,
   UserPlus,
   LogOut,
@@ -185,7 +184,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
           onClick={() => onNavigate("habits")}
           className="p-2 hover:bg-[#2a1f19] rounded-lg transition-colors"
         >
-          <ChevronLeft size={24} />
+          <X size={24} />
         </button>
         <h1 className="text-xl font-semibold">Profile & Settings</h1>
         <div className="w-10" />

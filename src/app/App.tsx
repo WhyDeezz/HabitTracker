@@ -251,7 +251,14 @@ export default function App() {
             )}
 
             {currentScreen === "profile" && (
-              <motion.div key="profile">
+              <motion.div 
+                key="profile"
+                initial={{ x: "-100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "-100%" }}
+                transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                className="min-h-full bg-[#1a1410]"
+              >
                 <ProfileScreen onNavigate={setCurrentScreen} />
               </motion.div>
             )}
@@ -264,10 +271,12 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        <BottomNav
-          currentScreen={currentScreen}
-          onNavigate={setCurrentScreen}
-        />
+        {currentScreen !== 'profile' && (
+          <BottomNav
+            currentScreen={currentScreen}
+            onNavigate={setCurrentScreen}
+          />
+        )}
       </div>
     </div>
   );
