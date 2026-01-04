@@ -13,7 +13,7 @@ export function BottomNav({ currentScreen, onNavigate }: BottomNavProps) {
       <div className="flex items-center justify-around py-3">
         <button
           onClick={() => onNavigate('habits')}
-          className={`flex flex-col items-center gap-1 px-6 py-2 transition-colors ${
+          className={`flex flex-col items-center gap-1 px-6 py-2 transition-colors cursor-pointer ${
             currentScreen === 'habits' ? 'text-[#ff5722]' : 'text-[#8a7a6e]'
           }`}
         >
@@ -23,7 +23,7 @@ export function BottomNav({ currentScreen, onNavigate }: BottomNavProps) {
         
         <button
           onClick={() => onNavigate('social')}
-          className={`flex flex-col items-center gap-1 px-6 py-2 transition-colors ${
+          className={`flex flex-col items-center gap-1 px-6 py-2 transition-colors cursor-pointer ${
             currentScreen === 'social' ? 'text-[#ff5722]' : 'text-[#8a7a6e]'
           }`}
         >

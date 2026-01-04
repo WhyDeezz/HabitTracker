@@ -166,7 +166,7 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
       <div className="flex items-center justify-between px-5 py-6">
         <button
           onClick={() => onNavigate("habits")}
-          className="p-2 hover:bg-[#2a1f19] rounded-lg transition-colors"
+          className="p-2 hover:bg-[#2a1f19] rounded-lg transition-colors cursor-pointer"
         >
           <X size={24} />
         </button>
@@ -182,7 +182,7 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
             {!isEditing && (
                 <button 
                     onClick={startEditing}
-                    className="absolute bottom-0 right-0 w-8 h-8 bg-[#ff5722] rounded-full flex items-center justify-center border-2 border-[#1a1410]"
+                    className="absolute bottom-0 right-0 w-8 h-8 bg-[#ff5722] rounded-full flex items-center justify-center border-2 border-[#1a1410] cursor-pointer"
                 >
                   <Pencil size={14} className="text-white" />
                 </button>
@@ -201,13 +201,13 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
                   <div className="flex items-center gap-3">
                     <button 
                         onClick={cancelEditing} 
-                        className="p-2 rounded-full bg-[#2a1f19] text-[#8a7a6e] hover:bg-[#3d2f26] hover:text-white transition-all"
+                        className="p-2 rounded-full bg-[#2a1f19] text-[#8a7a6e] hover:bg-[#3d2f26] hover:text-white transition-all cursor-pointer"
                     >
                         <X size={18} />
                     </button>
                     <button 
                         onClick={saveProfile} 
-                        className="p-2 rounded-full bg-[#ff5722] text-white hover:bg-[#ff6b3d] shadow-lg shadow-orange-500/20 transition-all"
+                        className="p-2 rounded-full bg-[#ff5722] text-white hover:bg-[#ff6b3d] shadow-lg shadow-orange-500/20 transition-all cursor-pointer"
                     >
                         <Check size={18} strokeWidth={3} />
                     </button>

@@ -66,7 +66,7 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
         </div>
         <button 
           onClick={() => onNavigate('profile')}
-          className="p-2 -mr-2 hover:bg-[#2a1f19] rounded-lg text-[#8a7a6e] hover:text-white transition-colors"
+          className="p-2 -mr-2 hover:bg-[#2a1f19] rounded-lg text-[#8a7a6e] hover:text-white transition-colors cursor-pointer"
         >
           <Menu size={24} />
         </button>
@@ -180,7 +180,7 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
       {/* Add Habit Button */}
       <button
         onClick={() => onNavigate('create')}
-        className="w-full bg-[#2a1f19] hover:bg-[#3d2f26] border border-[#3d2f26] rounded-2xl p-4 flex items-center justify-center gap-2 transition-colors mb-6"
+        className="w-full bg-[#2a1f19] hover:bg-[#3d2f26] border border-[#3d2f26] rounded-2xl p-4 flex items-center justify-center gap-2 transition-colors mb-6 cursor-pointer"
       >
         <Plus size={20} className="text-[#ff5722]" />
         <span className="text-[#b5a79a]">Add New Habit</span>

@@ -336,7 +336,12 @@ export default function App() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                <SocialScreen onNavigate={setCurrentScreen} />
+                <SocialScreen 
+                   onNavigate={setCurrentScreen} 
+                   habits={habits}
+                   streak={streak}
+                   userName={userName}
+                />
               </motion.div>
             )}
           </AnimatePresence>

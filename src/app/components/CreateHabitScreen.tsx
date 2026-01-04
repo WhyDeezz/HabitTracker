@@ -65,7 +65,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
           <div className="inline-flex bg-[#2a1f19] rounded-full p-1 w-full">
             <button
               onClick={() => setHabitType('build')}
-              className={`flex-1 px-6 py-2 rounded-full transition-colors ${
+              className={`flex-1 px-6 py-2 rounded-full transition-colors cursor-pointer ${
                 habitType === 'build'
                   ? 'bg-[#ff5722] text-white'
                   : 'text-[#8a7a6e]'
@@ -75,7 +75,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
             </button>
             <button
               onClick={() => setHabitType('break')}
-              className={`flex-1 px-6 py-2 rounded-full transition-colors ${
+              className={`flex-1 px-6 py-2 rounded-full transition-colors cursor-pointer ${
                 habitType === 'break'
                   ? 'bg-[#3d2f26] text-white'
                   : 'text-[#8a7a6e]'
@@ -128,7 +128,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
             </label>
             <button 
               onClick={() => setSelectedDays([1, 2, 3, 4, 5, 6, 7])}
-              className="text-sm text-[#ff5722]"
+              className="text-sm text-[#ff5722] cursor-pointer"
             >
               Daily
             </button>
@@ -138,7 +138,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
               <button
                 key={day.num}
                 onClick={() => toggleDay(day.num)}
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
+                className={`w-11 h-11 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                   selectedDays.includes(day.num)
                     ? 'bg-[#ff5722] text-white scale-105'
                     : 'bg-[#2a1f19] text-[#8a7a6e] border border-[#3d2f26]'
@@ -156,7 +156,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
             <div 
               role="button"
               onClick={() => setReminderEnabled(!reminderEnabled)}
-              className={`flex items-center gap-3 flex-1 ${!reminderEnabled && 'opacity-50'}`}
+              className={`flex items-center gap-3 flex-1 cursor-pointer ${!reminderEnabled && 'opacity-50'}`}
             >
               <div className="w-10 h-10 rounded-full bg-[#ff5722]/20 flex items-center justify-center">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -178,7 +178,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
             </div>
             <button 
                 onClick={() => setReminderEnabled(!reminderEnabled)}
-                className={`w-12 h-6 rounded-full transition-colors relative ${
+                className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer ${
                   reminderEnabled ? 'bg-[#ff5722]' : 'bg-[#3d2f26]'
                 }`}
             >

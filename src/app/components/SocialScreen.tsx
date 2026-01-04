@@ -1,252 +1,78 @@
-import { useEffect, useState } from "react";
-import { ChevronLeft, Flame, Plus } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { useState } from "react";
+import { UserPlus, Users, Flame } from "lucide-react";
 import type { AppScreen } from "../App";
 
 interface SocialScreenProps {
   onNavigate: (screen: AppScreen) => void;
+  habits: any[];
+  streak: number;
+  userName: string;
 }
 
-interface Friend {
-  id: string;
-  name: string;
-  progress: number;
-  status: "done" | "progress" | "not-started";
-  completedCount: number;
-  totalCount: number;
-}
-
-export function SocialScreen({ onNavigate }: SocialScreenProps) {
-  const [currentUser, setCurrentUser] = useState<Friend | null>(null);
-  const [friends, setFriends] = useState<Friend[]>([]);
-
-  const today: string = new Date().toISOString().slice(0, 10);
-
-  useEffect(() => {
-    const loadSocialData = async (): Promise<void> => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) return;
-
-      /* ---------------------------
-         CURRENT USER
-      ---------------------------- */
-      const { data: myHabits } = await supabase
-        .from("habits")
-        .select("id")
-        .eq("user_id", user.id);
-
-      const { data: myCompletions } = await supabase
-        .from("habit_completions")
-        .select("habit_id")
-        .eq("user_id", user.id)
-        .eq("completion_date", today)
-        .eq("completed", true);
-
-      const total: number = myHabits?.length ?? 0;
-      const completed: number = myCompletions?.length ?? 0;
-
-      setCurrentUser({
-        id: user.id,
-        name: "You",
-        completedCount: completed,
-        totalCount: total,
-        progress: total ? Math.round((completed / total) * 100) : 0,
-        status:
-          completed === total && total > 0
-            ? "done"
-            : completed > 0
-            ? "progress"
-            : "not-started",
-      });
-
-      /* ---------------------------
-         FRIENDS
-      ---------------------------- */
-      const { data: friendLinks } = await supabase
-        .from("friends")
-        .select("friend_id")
-        .eq("user_id", user.id);
-
-      if (!friendLinks) return;
-
-      const friendData: Friend[] = [];
-
-      for (const link of friendLinks) {
-        const friendId: string = link.friend_id;
-
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("display_name")
-          .eq("id", friendId)
-          .single();
-
-        const { data: habits } = await supabase
-          .from("habits")
-          .select("id")
-          .eq("user_id", friendId);
-
-        const { data: completions } = await supabase
-          .from("habit_completions")
-          .select("habit_id")
-          .eq("user_id", friendId)
-          .eq("completion_date", today)
-          .eq("completed", true);
-
-        const totalHabits: number = habits?.length ?? 0;
-        const completedHabits: number = completions?.length ?? 0;
-
-        friendData.push({
-          id: friendId,
-          name: profile?.display_name ?? "Friend",
-          completedCount: completedHabits,
-          totalCount: totalHabits,
-          progress: totalHabits
-            ? Math.round((completedHabits / totalHabits) * 100)
-            : 0,
-          status:
-            completedHabits === totalHabits && totalHabits > 0
-              ? "done"
-              : completedHabits > 0
-              ? "progress"
-              : "not-started",
-        });
-      }
-
-      setFriends(friendData);
-    };
-
-    loadSocialData();
-  }, []);
-
-  if (!currentUser) {
-      return (
-        <div className="min-h-screen bg-[#1a1410] flex items-center justify-center text-white">
-            Loading Stats...
-        </div>
-      );
-  }
-
-  /* ---------------------------
-     FILTERED GROUPS (TS SAFE)
-  ---------------------------- */
-  const doneToday: Friend[] = friends.filter(
-    (f: Friend) => f.status === "done"
-  );
-
-  const inProgress: Friend[] = friends.filter(
-    (f: Friend) => f.status === "progress"
-  );
-
-  const notStarted: Friend[] = friends.filter(
-    (f: Friend) => f.status === "not-started"
-  );
+export function SocialScreen({ onNavigate, habits, streak, userName }: SocialScreenProps) {
+  // Logic to calculate habits left
+  const habitsLeft = habits.filter(h => !h.completed).length;
 
   return (
-    <div className="min-h-screen">
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 py-6">
-        <button onClick={() => onNavigate("habits")}>
-          <ChevronLeft size={24} />
-        </button>
-        <h1 className="text-xl font-semibold">Accountability Board</h1>
-        <button 
-          onClick={async () => {
-            const shareData = {
-              title: "Join me on Wyvern",
-              text: "Building better habits together! Join me on Wyvern.",
-              url: window.location.href, // Or a specific invite link
-            };
-            try {
-              if (navigator.share) {
-                await navigator.share(shareData);
-              } else {
-                await navigator.clipboard.writeText(shareData.url);
-                alert("Link copied to clipboard!");
-              }
-            } catch (err) {
-              console.error("Error sharing:", err);
-            }
-          }}
-        >
-          <Plus size={24} className="text-[#ff5722]" />
-        </button>
-      </div>
-
-      <div className="px-5 pb-6 space-y-6">
-        {/* Status Card */}
-        <div className="bg-gradient-to-br from-[#ff5722] to-[#ff6b3d] rounded-2xl p-6 text-center">
-          <p className="text-3xl font-bold mb-2">
-            {doneToday.length} friends crushed it today
-          </p>
-          <p className="text-white/80">Keep the momentum going!</p>
+    <div className="px-5 pt-8 min-h-screen relative">
+      <h1 className="text-sm font-medium text-[#8a7a6e] mb-2 uppercase tracking-wide">You</h1>
+      
+      {/* User Card */}
+      <div className="bg-[#2a1f19] border border-[#3d2f26] rounded-2xl p-4 flex items-center gap-4 mb-6 shadow-lg">
+        {/* Avatar */}
+        <div className="w-12 h-12 rounded-full bg-[#ff5722] flex items-center justify-center text-white font-bold text-lg shadow-[0_0_10px_rgba(255,87,34,0.3)]">
+           {userName.charAt(0).toUpperCase()}
         </div>
 
-        {/* Current User */}
-        <div className="bg-[#2a1f19] rounded-2xl p-4">
-          <p className="font-semibold mb-1">You</p>
-          <p className="text-sm text-[#ff5722] mb-2">
-            {currentUser.completedCount} / {currentUser.totalCount}
-          </p>
-          <div className="h-2 bg-[#3d2f26] rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#ff5722]"
-              style={{ width: `${currentUser.progress}%` }}
-            />
-          </div>
+        <div className="flex-1">
+           <div className="flex items-center gap-2 mb-0.5">
+               <h2 className="font-bold text-lg text-white">{userName}</h2>
+               {/* Streak Badge */}
+               <div className="bg-[#ff5722] px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <Flame size={12} fill="white" className="text-white" />
+                  <span className="text-xs font-bold text-white">{streak}</span>
+               </div>
+           </div>
+           
+           <div className="flex items-center gap-2">
+               <div className={`w-2 h-2 rounded-full ${habitsLeft === 0 ? 'bg-green-500' : 'bg-[#ff5722]'}`} />
+               <p className="text-sm text-[#8a7a6e]">
+                   {habitsLeft === 0 
+                      ? "All habits done" 
+                      : `${habitsLeft} habit${habitsLeft === 1 ? '' : 's'} left`
+                   }
+               </p>
+           </div>
         </div>
-
-        {/* Done Today */}
-        {doneToday.length > 0 && (
-          <div>
-            <h2 className="font-semibold text-green-400 mb-3">Done Today</h2>
-            {doneToday.map((f: Friend) => (
-              <div
-                key={f.id}
-                className="bg-[#2a1f19] p-3 rounded-xl flex justify-between"
-              >
-                <p>{f.name}</p>
-                <Flame className="text-[#ff5722]" fill="#ff5722" />
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Still In Progress */}
-        {inProgress.length > 0 && (
-          <div>
-            <h2 className="font-semibold mb-3">Still In Progress</h2>
-            {inProgress.map((f: Friend) => (
-              <div key={f.id} className="bg-[#2a1f19] p-3 rounded-xl">
-                <p>{f.name}</p>
-                <div className="h-1.5 bg-[#3d2f26] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#ff5722]/60"
-                    style={{ width: `${f.progress}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Not Started */}
-        {notStarted.length > 0 && (
-          <div>
-            <h2 className="font-semibold text-[#8a7a6e] mb-3">Not Started</h2>
-            {notStarted.map((f: Friend) => (
-              <div
-                key={f.id}
-                className="bg-[#2a1f19] p-3 rounded-xl opacity-60"
-              >
-                <p>{f.name}</p>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
+
+      {/* Action Buttons */}
+      <div className="grid grid-cols-2 gap-3 mb-10">
+          <button className="bg-white hover:bg-gray-100 text-black font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer">
+              <UserPlus size={18} />
+              Add Friend
+          </button>
+          <button className="bg-[#2a1f19] hover:bg-[#3d2f26] border border-[#3d2f26] text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer">
+              <Users size={18} />
+              Create Squad
+          </button>
+      </div>
+
+      {/* Friends List or Empty State */}
+      {/* For now, we assume empty as per design request, but ready for logic */}
+      {true ? ( // replacing 'true' with 'friends.length === 0' later
+        <div className="flex flex-col items-center justify-center mt-12 text-center">
+            <div className="mb-4 bg-[#2a1f19] p-4 rounded-3xl inline-flex shadow-lg shadow-purple-900/10">
+                <Users size={48} className="text-purple-500" fill="currentColor" />
+            </div>
+            <h3 className="text-lg font-semibold text-white mb-2">Add some accountability buddies</h3>
+            <p className="text-[#8a7a6e] max-w-[250px] mx-auto leading-relaxed">
+               Invite friends to stay motivated together
+            </p>
+        </div>
+      ) : (
+         <div className="text-center text-[#8a7a6e]">Friends list goes here...</div>
+      )}
     </div>
   );
 }
