@@ -25,6 +25,7 @@ interface Profile {
   id: string;
   display_name: string;
   username: string | null;
+  friend_code: string | null;
 }
 
 export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
@@ -48,7 +49,7 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
       // Fetch profile from DB
       const { data: profileData, error: fetchError } = await supabase
         .from("profiles")
-        .select("id, display_name, username")
+        .select("id, display_name, username, friend_code")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -59,11 +60,12 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
       if (profileData) {
         setProfile(profileData);
       } else {
-        // Profile missing (Google Auth or trigger failed). Create now.
+        // Profile missing. Create now.
         const newProfile = {
             id: user.id,
             display_name: user.user_metadata.full_name || user.email?.split('@')[0] || "User",
-            username: user.email?.split('@')[0] || null
+            username: user.email?.split('@')[0] || null,
+            friend_code: null
         };
         
         // Optimistic update
@@ -73,7 +75,7 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
         const { error: insertError } = await supabase
             .from("profiles")
             .upsert(newProfile)
-            .select() // important to confirm write
+            .select()
             .single();
             
         if (insertError) {
@@ -93,16 +95,10 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
     loadProfile();
   }, [session]);
 
-  /* ---------------------------
-     LOGOUT
-  ---------------------------- */
   const handleLogout = async (): Promise<void> => {
     await supabase.auth.signOut();
   };
 
-  /* ---------------------------
-     DELETE ACCOUNT (IRREVERSIBLE)
-  ---------------------------- */
   const handleDeleteAccount = async (): Promise<void> => {
     const confirmed = window.confirm(
       "This will permanently delete your account and all data. Continue?"
@@ -119,9 +115,6 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
     await supabase.auth.signOut();
   };
 
-  /* ---------------------------
-     EDIT PROFILE STATE
-  ---------------------------- */
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState("");
 
@@ -222,6 +215,13 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
           <p className="text-[#8a7a6e]">
             @{profile.username ?? profile.display_name.toLowerCase().replace(/\s+/g, '')}
           </p>
+
+          {profile.friend_code && (
+             <div className="mt-3 bg-[#2a1f19] px-3 py-1.5 rounded-xl border border-[#3d2f26] flex items-center gap-2">
+                <span className="text-[10px] text-[#8a7a6e] uppercase tracking-wider font-bold">Code</span>
+                <span className="text-[#ff5722] font-mono font-bold text-sm tracking-wide">{profile.friend_code}</span>
+             </div>
+          )}
         </div>
 
         {/* Current Streak */}

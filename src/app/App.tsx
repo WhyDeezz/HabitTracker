@@ -70,10 +70,22 @@ export default function App() {
       
       if (!profile) {
           console.log("No profile found on init. Creating...");
+          
+          const generateFriendCode = () => {
+             // Generate "HABIT-" + 6 random digits
+             const chars = '0123456789';
+             let result = 'HABIT-';
+             for (let i = 0; i < 6; i++) {
+               result += chars.charAt(Math.floor(Math.random() * chars.length));
+             }
+             return result;
+          };
+
           const newProfile = {
             id: user.id,
             display_name: user.user_metadata.full_name || user.email?.split('@')[0] || "User",
-            username: user.email?.split('@')[0] || null
+            username: user.email?.split('@')[0] || null,
+            friend_code: generateFriendCode()
           };
 
           const { error } = await supabase
