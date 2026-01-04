@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, ChevronRight, User } from 'lucide-react';
+import { X, User } from 'lucide-react';
 
 interface CreateHabitScreenProps {
   onBack: () => void;
@@ -12,6 +12,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
   const [habitName, setHabitName] = useState('');
   const [selectedDays, setSelectedDays] = useState<number[]>([1, 2, 3, 4, 5, 6, 7]);
   const [reminderEnabled, setReminderEnabled] = useState(false);
+  const [reminderTime, setReminderTime] = useState("09:00");
 
   const days = [
     { num: 1, label: 'M' },
@@ -38,6 +39,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
       type: habitType,
       days: selectedDays,
       reminderEnabled,
+      reminderTime: reminderEnabled ? reminderTime : null,
       progress: 0,
       goal: 1,
     });
@@ -54,12 +56,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
           <X size={24} />
         </button>
         <h1 className="text-xl font-semibold">New Habit</h1>
-        <button
-          onClick={handleCreate}
-          className="text-[#ff5722] font-medium"
-        >
-          Create
-        </button>
+        <div className="w-10" /> {/* Spacer for alignment */}
       </div>
 
       <div className="px-5 py-6 space-y-6">
@@ -154,8 +151,8 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
         </div>
 
         {/* Reminder */}
-        <div className="bg-[#2a1f19] rounded-xl p-4">
-          <div className="flex items-center justify-between">
+        <div className="bg-[#2a1f19] rounded-xl overflow-hidden transition-all duration-300 ease-in-out">
+          <div className="p-4 flex items-center justify-between">
             <div 
               role="button"
               onClick={() => setReminderEnabled(!reminderEnabled)}
@@ -174,7 +171,9 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
               </div>
               <div>
                 <p className="font-medium">Reminder</p>
-                <p className="text-sm text-[#8a7a6e]">{reminderEnabled ? "9:00 AM Daily" : "Off"}</p>
+                <p className="text-sm text-[#8a7a6e]">
+                  {reminderEnabled ? "Daily notification" : "No notifictions"}
+                </p>
               </div>
             </div>
             <button 
@@ -190,6 +189,21 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
               />
             </button>
           </div>
+
+          {/* Time Picker Slide Down */}
+          {reminderEnabled && (
+            <div className="px-4 pb-4 animate-in slide-in-from-top-2 duration-200">
+              <div className="bg-[#1a1410] border border-[#3d2f26] rounded-lg p-2 flex items-center justify-between">
+                 <span className="text-[#8a7a6e] text-sm ml-2">At time:</span>
+                 <input 
+                    type="time" 
+                    value={reminderTime}
+                    onChange={(e) => setReminderTime(e.target.value)}
+                    className="bg-transparent text-white font-mono text-lg font-bold p-1 focus:outline-none focus:text-[#ff5722] cursor-pointer"
+                 />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Start Habit Button */}

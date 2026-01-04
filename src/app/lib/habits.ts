@@ -78,6 +78,16 @@ export const createHabit = async (habit: {
   return data;
 };
 
+export const deleteHabit = async (habitId: string) => {
+  const { error } = await supabase
+    .from("habits")
+    .delete()
+    .eq("id", habitId);
+
+  if (error) throw error;
+};
+
+
 export const toggleHabitCompletion = async (habitId: string) => {
   const user = (await supabase.auth.getUser()).data.user;
   if (!user) throw new Error("User not found");
@@ -148,8 +158,6 @@ export const fetchGlobalStreak = async () => {
   }
 
   let streak = 0;
-  let currentDate = new Date(lastCompletion);
-
   // Iterate backwards
   for (let i = 0; i < uniqueDates.length; i++) {
     const dateStr = uniqueDates[i];

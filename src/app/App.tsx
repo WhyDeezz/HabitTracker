@@ -9,7 +9,7 @@ import { BottomNav } from "./components/BottomNav";
 import { LoginScreen } from "./components/LoginScreen";
 
 import { supabase } from "./lib/supabase";
-import { fetchHabitsWithStatus, createHabit, toggleHabitCompletion, fetchGlobalStreak } from "./lib/habits";
+import { fetchHabitsWithStatus, createHabit, toggleHabitCompletion, fetchGlobalStreak, deleteHabit } from "./lib/habits";
 
 type Screen = "habits" | "create" | "profile" | "social";
 
@@ -149,6 +149,22 @@ export default function App() {
   };
 
   /* ---------------------------
+     HANDLE DELETE HABIT
+  ---------------------------- */
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteHabit(id);
+      // Reload list
+      const data = await fetchHabitsWithStatus();
+      // @ts-ignore
+      setHabits(data);
+    } catch (error) {
+      console.error("Error deleting habit:", error);
+      alert("Failed to delete habit");
+    }
+  };
+
+  /* ---------------------------
      AUTH GATE
   ---------------------------- */
   if (authLoading) {
@@ -180,6 +196,7 @@ export default function App() {
                   streak={streak}
                   userName={userName}
                   onCompleteHabit={handleCompleteHabit}
+                  onDeleteHabit={handleDelete}
                   onNavigate={setCurrentScreen}
                 />
               </motion.div>

@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface Habit {
@@ -14,9 +14,10 @@ interface Habit {
 interface HabitCardProps {
   habit: Habit;
   onComplete: () => void;
+  onDelete: () => void;
 }
 
-export function HabitCard({ habit, onComplete }: HabitCardProps) {
+export function HabitCard({ habit, onComplete, onDelete }: HabitCardProps) {
   const [holdProgress, setHoldProgress] = useState(0);
   // removed unused isHolding state
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -60,11 +61,24 @@ export function HabitCard({ habit, onComplete }: HabitCardProps) {
         <span className="inline-block px-3 py-1.5 bg-[#3d2f26] text-[#b5a79a] text-xs rounded-full">
           {habit.microIdentity}
         </span>
-        {habit.completed && (
-          <div className="w-8 h-8 rounded-full bg-[#ff5722] flex items-center justify-center">
-            <Check size={16} className="text-white" strokeWidth={3} />
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+            {!habit.completed && (
+                <button 
+                  onClick={(e) => {
+                      e.stopPropagation();
+                      if (window.confirm("Delete this habit?")) onDelete();
+                  }}
+                  className="p-1.5 hover:bg-[#3d2f26] rounded-full transition-colors text-[#8a7a6e] hover:text-red-400"
+                >
+                    <Trash2 size={16} />
+                </button>
+            )}
+            {habit.completed && (
+            <div className="w-8 h-8 rounded-full bg-[#ff5722] flex items-center justify-center">
+                <Check size={16} className="text-white" strokeWidth={3} />
+            </div>
+            )}
+        </div>
       </div>
 
       {/* Habit Name & Progress */}

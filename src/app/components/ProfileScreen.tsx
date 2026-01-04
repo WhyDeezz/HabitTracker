@@ -6,6 +6,8 @@ import {
   Trash2,
   ChevronRight,
   Pencil,
+  Check,
+  X,
 } from "lucide-react";
 import * as Switch from "@radix-ui/react-switch";
 import { useEffect, useState } from "react";
@@ -96,6 +98,39 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     await supabase.auth.signOut();
   };
 
+  /* ---------------------------
+     EDIT PROFILE STATE
+  ---------------------------- */
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState("");
+
+  const startEditing = () => {
+    setEditName(profile?.display_name || "");
+    setIsEditing(true);
+  };
+
+  const saveProfile = async () => {
+    if (!profile) return;
+    try {
+        const { error } = await supabase
+            .from("profiles")
+            .update({ display_name: editName })
+            .eq("id", profile.id);
+
+        if (error) throw error;
+        
+        setProfile({ ...profile, display_name: editName });
+        setIsEditing(false);
+    } catch (err) {
+        console.error("Error updating profile:", err);
+        alert("Failed to update profile");
+    }
+  };
+
+  const cancelEditing = () => {
+      setIsEditing(false);
+  };
+
   if (!profile) {
       return (
         <div className="min-h-screen bg-[#1a1410] flex items-center justify-center text-white">
@@ -123,15 +158,48 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         <div className="flex flex-col items-center mb-6">
           <div className="relative mb-4">
             <div className="w-24 h-24 rounded-full bg-gradient-to-br from-orange-400 to-pink-500" />
-            <button className="absolute bottom-0 right-0 w-8 h-8 bg-[#ff5722] rounded-full flex items-center justify-center border-2 border-[#1a1410]">
-              <Pencil size={14} className="text-white" />
-            </button>
+            {!isEditing && (
+                <button 
+                    onClick={startEditing}
+                    className="absolute bottom-0 right-0 w-8 h-8 bg-[#ff5722] rounded-full flex items-center justify-center border-2 border-[#1a1410]"
+                >
+                  <Pencil size={14} className="text-white" />
+                </button>
+            )}
           </div>
-          <h2 className="text-2xl font-bold mb-1">
-            {profile.display_name}
-          </h2>
+          
+          {isEditing ? (
+              <div className="flex flex-col items-center gap-3 w-full max-w-[200px] animate-in fade-in zoom-in duration-200">
+                  <input 
+                      autoFocus
+                      className="w-full bg-transparent border-b-2 border-[#ff5722] text-2xl font-bold text-center text-white pb-1 focus:outline-none placeholder-white/20"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      placeholder="Your Name"
+                  />
+                  <div className="flex items-center gap-3">
+                    <button 
+                        onClick={cancelEditing} 
+                        className="p-2 rounded-full bg-[#2a1f19] text-[#8a7a6e] hover:bg-[#3d2f26] hover:text-white transition-all"
+                    >
+                        <X size={18} />
+                    </button>
+                    <button 
+                        onClick={saveProfile} 
+                        className="p-2 rounded-full bg-[#ff5722] text-white hover:bg-[#ff6b3d] shadow-lg shadow-orange-500/20 transition-all"
+                    >
+                        <Check size={18} strokeWidth={3} />
+                    </button>
+                  </div>
+              </div>
+          ) : (
+            <h2 className="text-2xl font-bold mb-1">
+                {profile.display_name}
+            </h2>
+          )}
+
           <p className="text-[#8a7a6e]">
-            @{profile.username ?? profile.display_name.toLowerCase()}
+            @{profile.username ?? profile.display_name.toLowerCase().replace(/\s+/g, '')}
           </p>
         </div>
 
@@ -159,7 +227,21 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
               </div>
               <Switch.Root
                 checked={notificationsEnabled}
-                onCheckedChange={setNotificationsEnabled}
+                onCheckedChange={async (checked) => {
+                    if (checked) {
+                        const permission = await Notification.requestPermission();
+                        if (permission === 'granted') {
+                            setNotificationsEnabled(true);
+                            // In a real app, you'd get the push subscription token here
+                            alert("Notifications enabled! (Browser permission granted)");
+                        } else {
+                            setNotificationsEnabled(false);
+                            alert("Permission denied. Enable notifications in browser settings.");
+                        }
+                    } else {
+                        setNotificationsEnabled(false);
+                    }
+                }}
                 className="w-11 h-6 bg-[#3d2f26] rounded-full relative data-[state=checked]:bg-[#ff5722]"
               >
                 <Switch.Thumb className="block w-5 h-5 bg-white rounded-full transition-transform translate-x-0.5 data-[state=checked]:translate-x-[22px]" />

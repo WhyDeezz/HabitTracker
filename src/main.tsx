@@ -7,10 +7,6 @@ import "./styles/fonts.css";
 import "./styles/theme.css";
 import "./styles/index.css";
 
-
-
-
-
 const rootElement = document.getElementById("root");
 
 if (!rootElement) {

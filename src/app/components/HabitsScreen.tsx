@@ -17,10 +17,11 @@ interface HabitsScreenProps {
   streak: number;
   userName: string;
   onCompleteHabit: (id: string) => void;
+  onDeleteHabit: (id: string) => void;
   onNavigate: (screen: 'habits' | 'create' | 'profile' | 'social') => void;
 }
 
-export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onNavigate }: HabitsScreenProps) {
+export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDeleteHabit, onNavigate }: HabitsScreenProps) {
   const hasIncompleteHabits = habits.some(h => !h.completed);
 
   return (
@@ -74,6 +75,7 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onNavi
             key={habit.id}
             habit={habit}
             onComplete={() => onCompleteHabit(habit.id)}
+            onDelete={() => onDeleteHabit(habit.id)}
           />
         ))}
       </div>
