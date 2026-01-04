@@ -70,6 +70,7 @@ export const createHabit = async (habit: {
   habit_type?: 'boolean' | 'counter';
   goal: number;
   active_days?: string[];
+  reminder_time?: string | null;
 }) => {
   const { data, error } = await supabase
     .from("habits")
@@ -79,6 +80,7 @@ export const createHabit = async (habit: {
       habit_type: habit.habit_type || 'boolean',
       goal: habit.goal,
       active_days: habit.active_days || ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      reminder_time: habit.reminder_time,
     })
     .select()
     .single();

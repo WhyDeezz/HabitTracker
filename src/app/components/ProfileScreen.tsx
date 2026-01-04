@@ -10,13 +10,13 @@ import {
 } from "lucide-react";
 import * as Switch from "@radix-ui/react-switch";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "../lib/supabase";
 import { fetchGlobalStreak } from "../lib/habits";
 
-type Screen = "habits" | "create" | "profile" | "social";
-
 interface ProfileScreenProps {
   onNavigate: (screen: Screen) => void;
+  session: any;
 }
 
 interface Profile {
@@ -25,7 +25,7 @@ interface Profile {
   username: string | null;
 }
 
-export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
+export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [streak, setStreak] = useState<number>(0);
   const [notificationsEnabled, setNotificationsEnabled] =
@@ -34,21 +34,14 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   /* ---------------------------
      LOAD PROFILE + STREAK
   ---------------------------- */
-  /* ---------------------------
-     LOAD PROFILE + STREAK
-  ---------------------------- */
   useEffect(() => {
     const loadProfile = async (): Promise<void> => {
-      console.log('Loading profile...');
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = session?.user;
 
       if (!user) {
-          console.log('No user session found.');
+          console.log('No user session passed to Profile.');
           return;
       }
-      console.log('User found:', user.id);
 
       // Fetch profile from DB
       const { data: profileData, error: fetchError } = await supabase
@@ -62,11 +55,8 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
       }
 
       if (profileData) {
-        console.log('Profile found in DB:', profileData);
         setProfile(profileData);
       } else {
-        console.log('Profile missing in DB. Attempting to create...');
-        
         // Profile missing (Google Auth or trigger failed). Create now.
         const newProfile = {
             id: user.id,
@@ -86,14 +76,6 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
             
         if (insertError) {
              console.error("FATAL: Error creating profile:", insertError);
-             // Alert user if it's a permission issue
-             if (insertError.code === '42501' || insertError.message.includes("row-level security")) {
-                 alert(`Database Permission Error: Cannot save profile.\n\nPlease run the SQL I provided to fix RLS policies.\n\nError: ${insertError.message}`);
-             } else {
-                 alert(`Failed to save profile: ${insertError.message}`);
-             }
-        } else {
-            console.log('Profile successfully created in DB!');
         }
       }
 
@@ -107,7 +89,7 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     };
 
     loadProfile();
-  }, []);
+  }, [session]);
 
   /* ---------------------------
      LOGOUT
@@ -269,14 +251,18 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
                         const permission = await Notification.requestPermission();
                         if (permission === 'granted') {
                             setNotificationsEnabled(true);
-                            // In a real app, you'd get the push subscription token here
-                            alert("Notifications enabled! (Browser permission granted)");
+                            toast.success("Notifications enabled!", {
+                                description: "You'll receive reminders for your habits."
+                            });
                         } else {
                             setNotificationsEnabled(false);
-                            alert("Permission denied. Enable notifications in browser settings.");
+                            toast.error("Permission denied", {
+                                description: "Please enable notifications in your browser settings."
+                            });
                         }
                     } else {
                         setNotificationsEnabled(false);
+                        toast.info("Notifications disabled");
                     }
                 }}
                 className="w-11 h-6 bg-[#3d2f26] rounded-full relative data-[state=checked]:bg-[#ff5722]"

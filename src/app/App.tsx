@@ -141,6 +141,7 @@ export default function App() {
         habit_type: 'boolean', // DB constraint check
         goal: habit.goal,
         active_days: activeDays, 
+        reminder_time: habit.reminderTime,
       });
 
       if (newHabit) {
@@ -258,14 +259,16 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#3d2817] to-[#1a1410] text-white overflow-x-hidden">
       <div className="max-w-md mx-auto min-h-screen flex flex-col relative">
-        <main className="flex-1 pb-20 overflow-y-auto">
-          <AnimatePresence mode="wait">
+        <main className="flex-1 pb-20 overflow-y-auto scrollbar-hide">
+          <AnimatePresence initial={false}>
             {currentScreen === "habits" && (
               <motion.div
                 key="habits"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
+                transition={{ duration: 0.2 }}
+                className="absolute inset-0 pb-20 overflow-y-auto scrollbar-hide"
               >
                 <HabitsScreen
                   habits={habits}
@@ -279,7 +282,13 @@ export default function App() {
             )}
 
             {currentScreen === "create" && (
-              <motion.div key="create">
+              <motion.div 
+                key="create"
+                className="absolute inset-0 z-10 bg-[#1a1410] scrollbar-hide"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 20 }}
+              >
                 <CreateHabitScreen
                   onBack={() => setCurrentScreen("habits")}
                   onCreate={handleCreateHabit}
@@ -290,18 +299,27 @@ export default function App() {
             {currentScreen === "profile" && (
               <motion.div 
                 key="profile"
-                initial={{ x: "-100%" }}
+                initial={{ x: "100%" }}
                 animate={{ x: 0 }}
-                exit={{ x: "-100%" }}
+                exit={{ x: "100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className="min-h-full bg-[#1a1410]"
+                className="absolute inset-0 z-20 bg-[#1a1410] overflow-y-auto scrollbar-hide"
               >
-                <ProfileScreen onNavigate={setCurrentScreen} />
+                <ProfileScreen 
+                    onNavigate={setCurrentScreen} 
+                    session={session}
+                />
               </motion.div>
             )}
 
             {currentScreen === "social" && (
-              <motion.div key="social">
+              <motion.div 
+                key="social"
+                className="absolute inset-0 bg-[#1a1410] overflow-y-auto scrollbar-hide"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
                 <SocialScreen onNavigate={setCurrentScreen} />
               </motion.div>
             )}
