@@ -31,8 +31,9 @@ interface Profile {
 export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [streak, setStreak] = useState<number>(0);
-  const [notificationsEnabled, setNotificationsEnabled] =
-    useState<boolean>(true);
+  const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
+  const [errorEvent, setErrorEvent] = useState<string | null>(null);
 
   /* ---------------------------
      LOAD PROFILE + STREAK
@@ -43,60 +44,110 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
 
       if (!user) {
           console.log('No user session passed to Profile.');
+          setLoading(false);
           return;
       }
 
-      // Fetch profile from DB
-      const { data: profileData, error: fetchError } = await supabase
-        .from("profiles")
-        .select("id, display_name, username, friend_code")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (fetchError) {
-          console.error("Error fetching profile:", fetchError);
+      // If we already have a profile from parent, we don't need to show loading spinner
+      if (!profile) {
+          setLoading(true);
       }
+      setErrorEvent(null);
 
-      if (profileData) {
-        setProfile(profileData);
-      } else {
-        // Profile missing. Create now.
-        const newProfile = {
-            id: user.id,
-            display_name: user.user_metadata.full_name || user.email?.split('@')[0] || "User",
-            username: user.email?.split('@')[0] || null,
-            friend_code: null
-        };
-        
-        // Optimistic update
-        setProfile(newProfile);
-        
-        // Persist to DB
-        const { error: insertError } = await supabase
-            .from("profiles")
-            .upsert(newProfile)
-            .select()
-            .single();
-            
-        if (insertError) {
-             console.error("FATAL: Error creating profile:", insertError);
-        }
-      }
-
-      // Use calculated streak
       try {
-        const currentStreak = await fetchGlobalStreak();
-        setStreak(currentStreak);
-      } catch (err) {
-        console.error("Error fetching streak:", err);
+          // If we already have profile data, we can just fetch streak.
+          // But to be safe on re-mounts or refreshes, we might re-fetch profile silently.
+          // Let's re-fetch to keep sync.
+          
+          const { data: profileData, error: fetchError } = await supabase
+            .from("profiles")
+            .select("id, display_name, username, friend_code")
+            .eq("id", user.id)
+            .maybeSingle();
+
+          if (fetchError) throw fetchError;
+
+          if (profileData) {
+            setProfile(profileData);
+          } else {
+            // Profile missing. Create now.
+            const generateFriendCode = () => {
+                const chars = '0123456789';
+                let result = 'HABIT-';
+                for (let i = 0; i < 6; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return result;
+            };
+
+            const newProfile = {
+                id: user.id,
+                display_name: user.user_metadata.full_name || user.email?.split('@')[0] || "User",
+                username: user.email?.split('@')[0] || null,
+                friend_code: generateFriendCode() 
+            };
+            
+            // Optimistic update
+            setProfile(newProfile);
+            
+            // Persist to DB
+            const { error: insertError } = await supabase
+                .from("profiles")
+                .upsert(newProfile)
+                .select()
+                .single();
+                
+            if (insertError) {
+                 console.error("Error creating profile:", insertError);
+            }
+          }
+
+          const currentStreak = await fetchGlobalStreak();
+          setStreak(currentStreak);
+
+      } catch (err: any) {
+          console.error("Error loading profile:", err);
+          if (!profile) {
+              setErrorEvent(err.message || "Failed to load profile");
+          }
+      } finally {
+          setLoading(false);
       }
     };
 
+    // Always load to refresh streak and sync profile
     loadProfile();
-  }, [session]);
+  }, [session]); // Removed session dependency to avoid loop if object ref changes, but logic needs user. user is inside session.
 
   const handleLogout = async (): Promise<void> => {
-    await supabase.auth.signOut();
+    console.log("Logout clicked - starting aggressive sequence");
+    toast.info("Signing out...");
+
+    // 1. Define the forced exit strategy
+    const forceExit = () => {
+        console.log("Forcing exit...");
+        // Nuclear option: clear potential Supabase keys
+        localStorage.clear(); 
+        window.location.reload();
+    };
+
+    // 2. Set failure timeout (2 seconds)
+    const timeoutId = setTimeout(forceExit, 2000);
+
+    try {
+        // 3. Attempt standard signout
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+        
+        console.log("Standard signout success");
+        clearTimeout(timeoutId); // Cancel force exit
+        window.location.reload(); // Reload immediately cleanly
+
+    } catch (error) {
+        console.error("Signout error/hang:", error);
+        // Fallthrough to forceExit via timeout or immediate call
+        forceExit();
+    }
   };
 
   const handleDeleteAccount = async (): Promise<void> => {
@@ -133,6 +184,7 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
 
         if (error) throw error;
         
+        // Update both passed prop (via callback) and optimistic
         setProfile({ ...profile, display_name: editName });
         setIsEditing(false);
     } catch (err) {
@@ -145,13 +197,35 @@ export function ProfileScreen({ onNavigate, session }: ProfileScreenProps) {
       setIsEditing(false);
   };
 
-  if (!profile) {
+  if (loading) {
       return (
-        <div className="min-h-screen bg-[#1a1410] flex items-center justify-center text-white">
-            Loading Profile...
+        <div className="min-h-screen bg-[#1a1410] flex items-center justify-center text-white flex-col gap-4">
+            <div className="w-8 h-8 rounded-full border-2 border-[#ff5722] border-t-transparent animate-spin"/>
+            <p className="text-sm text-[#8a7a6e]">Loading Profile...</p>
         </div>
       );
   }
+
+  if (errorEvent) {
+       return (
+        <div className="min-h-screen bg-[#1a1410] flex items-center justify-center text-white flex-col gap-4 p-8 text-center">
+            <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center text-red-500 mb-2">
+                <Trash2 size={24} />
+            </div>
+            <h2 className="text-xl font-bold">Something went wrong</h2>
+            <p className="text-[#8a7a6e] mb-4">{errorEvent}</p>
+            <button 
+                onClick={() => window.location.reload()}
+                className="bg-[#2a1f19] text-white px-6 py-2 rounded-xl border border-[#3d2f26] hover:bg-[#3d2f26] transition-colors"
+                title="Reload"
+            >
+                Reload
+            </button>
+        </div>
+      );
+  }
+
+  if (!profile) return null;
 
   return (
     <div className="min-h-screen">

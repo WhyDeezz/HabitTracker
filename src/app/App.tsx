@@ -34,13 +34,22 @@ export default function App() {
   /* ---------------------------
      AUTH SESSION (PERSISTENT)
   ---------------------------- */
-  useEffect(() => {
+useEffect(() => {
     const initSession = async () => {
-      const { data } = await supabase.auth.getSession();
-      setSession(data.session);
+      // "getUser" forces a network call to Supabase to validate the token.
+      // This ensures we don't rely on potentially stale/invalid local storage data ("getSession").
+      const { data: { user }, error } = await supabase.auth.getUser();
       
-      if (data.session?.user) {
-         await ensureProfileExists(data.session.user);
+      if (error || !user) {
+          console.log("Session invalid or expired. clearing.");
+          await supabase.auth.signOut();
+          setSession(null);
+      } else {
+          // Valid user - get the full session object to have the token
+          const { data: sessionData } = await supabase.auth.getSession();
+          setSession(sessionData.session);
+          
+          await ensureProfileExists(user);
       }
       
       setAuthLoading(false);
@@ -50,9 +59,15 @@ export default function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
       setSession(session);
-      if (session?.user) {
+      
+      if (event === 'SIGNED_OUT' || !session) {
+          // Clear all state on logout
+          setHabits([]);
+          setStreak(0);
+          setCurrentScreen("habits");
+      } else if (session?.user) {
           await ensureProfileExists(session.user);
       }
     });
