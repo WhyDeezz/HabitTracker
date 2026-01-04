@@ -14,8 +14,10 @@ import { toast } from "sonner";
 import { supabase } from "../lib/supabase";
 import { fetchGlobalStreak } from "../lib/habits";
 
+import type { AppScreen } from "../App";
+
 interface ProfileScreenProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: AppScreen) => void;
   session: any;
 }
 

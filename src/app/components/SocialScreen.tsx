@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, Flame, Plus } from "lucide-react";
 import { supabase } from "../lib/supabase";
-
-type Screen = "habits" | "create" | "profile" | "social";
+import type { AppScreen } from "../App";
 
 interface SocialScreenProps {
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (screen: AppScreen) => void;
 }
 
 interface Friend {

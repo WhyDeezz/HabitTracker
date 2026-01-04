@@ -59,7 +59,7 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
         <div className="w-10" /> {/* Spacer for alignment */}
       </div>
 
-      <div className="px-5 py-6 space-y-6">
+      <div className="px-5 py-6 pb-40 space-y-6">
         {/* Build / Break Toggle */}
         <div>
           <div className="inline-flex bg-[#2a1f19] rounded-full p-1 w-full">

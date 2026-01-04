@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { supabase } from "./lib/supabase";
 import { fetchHabitsWithStatus, createHabit, toggleHabitCompletion, fetchGlobalStreak, deleteHabit } from "./lib/habits";
 
-type Screen = "habits" | "create" | "profile" | "social";
+export type AppScreen = "habits" | "create" | "profile" | "social";
 
 interface Habit {
   id: string;
@@ -28,7 +28,7 @@ export default function App() {
   const [session, setSession] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
 
-  const [currentScreen, setCurrentScreen] = useState<Screen>("habits");
+  const [currentScreen, setCurrentScreen] = useState<AppScreen>("habits");
   const [habits, setHabits] = useState<Habit[]>([]);
 
   /* ---------------------------
@@ -164,22 +164,38 @@ export default function App() {
 
     try {
       // Optimistic UI update
-      setHabits(prev => prev.map(h => {
-        if (h.id === habitId) {
-           const isCompleted = !h.completed; // Match interface
-           return {
-             ...h,
-             completed: isCompleted,
-             progress: isCompleted ? h.goal : 0
-           };
+      setHabits(prev => {
+        const updatedHabits = prev.map(h => {
+          if (h.id === habitId) {
+             const isCompleted = !h.completed;
+             return {
+               ...h,
+               completed: isCompleted,
+               progress: isCompleted ? h.goal : 0
+             };
+          }
+          return h;
+        });
+
+        // Check if all habits are now completed
+        const allDone = updatedHabits.length > 0 && updatedHabits.every(h => h.completed);
+        const wasDone = prev.every(h => h.completed);
+
+        if (allDone && !wasDone) {
+           const isStart = streak === 0;
+           toast.success(isStart ? "Streak Ignited! 🔥" : "Streak Continued! 🔥", {
+              description: isStart 
+                ? "First perfect day. The journey begins!" 
+                : "Another day down. Keep the momentum going!",
+              duration: 4000,
+           });
         }
-        return h;
-      }));
+        
+        return updatedHabits;
+      });
 
       await toggleHabitCompletion(habitId);
-      // Update streak silently (implied logic: if all done, streak might increase, 
-      // but fetchGlobalStreak is expensive to run every click. 
-      // Let's re-fetch streak on next mount or if we want real-time we can call it here.)
+      // Update streak silently 
       const newStreak = await fetchGlobalStreak();
       setStreak(newStreak);
       
@@ -284,7 +300,7 @@ export default function App() {
             {currentScreen === "create" && (
               <motion.div 
                 key="create"
-                className="absolute inset-0 z-10 bg-[#1a1410] scrollbar-hide"
+                className="absolute inset-0 z-10 bg-[#1a1410] overflow-y-auto scrollbar-hide"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
@@ -333,7 +349,7 @@ export default function App() {
           />
         )}
       </div>
-      <Toaster />
+      <Toaster theme="dark" />
     </div>
   );
 }
