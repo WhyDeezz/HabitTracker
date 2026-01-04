@@ -9,14 +9,17 @@ import { BottomNav } from "./components/BottomNav";
 import { LoginScreen } from "./components/LoginScreen";
 
 import { supabase } from "./lib/supabase";
+import { fetchHabitsWithStatus, createHabit, toggleHabitCompletion, fetchGlobalStreak } from "./lib/habits";
 
 type Screen = "habits" | "create" | "profile" | "social";
 
 interface Habit {
   id: string;
   name: string;
-  micro_identity: string | null;
+  microIdentity: string | null; // Fixed: match service
   goal: number;
+  completed: boolean; // Fixed: match service/HabitCard
+  progress: number;
 }
 
 export default function App() {
@@ -45,24 +48,32 @@ export default function App() {
   }, []);
 
   /* ---------------------------
-     LOAD HABITS
+     LOAD HABITS & STREAK
   ---------------------------- */
+  const [streak, setStreak] = useState(0);
+
   useEffect(() => {
     if (!session) return;
 
-    const fetchHabits = async (): Promise<void> => {
-      const { data, error } = await supabase
-        .from("habits")
-        .select("id, name, micro_identity, goal")
-        .order("created_at");
-
-      if (!error && data) {
-        setHabits(data);
+    const loadData = async () => {
+      try {
+        const [habitsData, streakData] = await Promise.all([
+           fetchHabitsWithStatus(),
+           fetchGlobalStreak()
+        ]);
+        
+        // @ts-ignore
+        setHabits(habitsData);
+        setStreak(streakData);
+      } catch (error) {
+        console.error("Error loading data:", error);
       }
     };
 
-    fetchHabits();
+    loadData();
   }, [session]);
+
+  const userName = session?.user?.user_metadata?.full_name || session?.user?.email?.split('@')[0] || "User";
 
   /* ---------------------------
      CREATE HABIT
@@ -70,22 +81,34 @@ export default function App() {
   const handleCreateHabit = async (habit: any): Promise<void> => {
     if (!session) return;
 
-    const { data, error } = await supabase
-      .from("habits")
-      .insert({
-        user_id: session.user.id,
+    const dayMap = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    // selectedDays in CreateHabitScreen are 1 (Mon) - 7 (Sun)
+    // Map 1-7 to "Mon"..."Sun"
+    const activeDays = (habit.days || []).map((d: number) => {
+      // 1=Mon, 7=Sun. 
+      // array index: 1->Mon(1), 7->Sun(0)
+      if (d === 7) return "Sun";
+      return dayMap[d]; 
+    });
+
+    try {
+      const newHabit = await createHabit({
         name: habit.name,
         micro_identity: habit.microIdentity,
-        habit_type: habit.type,
+        habit_type: 'boolean', // DB constraint check
         goal: habit.goal,
-        active_days: habit.activeDays,
-      })
-      .select()
-      .single();
+        active_days: activeDays, 
+      });
 
-    if (!error && data) {
-      setHabits((prev) => [...prev, data]);
-      setCurrentScreen("habits");
+      if (newHabit) {
+        // Optimistic update or refetch
+        const data = await fetchHabitsWithStatus();
+         // @ts-ignore
+        setHabits(data);
+        setCurrentScreen("habits");
+      }
+    } catch (error) {
+      console.error("Error creating habit:", error);
     }
   };
 
@@ -95,14 +118,34 @@ export default function App() {
   const handleCompleteHabit = async (habitId: string): Promise<void> => {
     if (!session) return;
 
-    const today: string = new Date().toISOString().slice(0, 10);
+    try {
+      // Optimistic UI update
+      setHabits(prev => prev.map(h => {
+        if (h.id === habitId) {
+           const isCompleted = !h.completed; // Match interface
+           return {
+             ...h,
+             completed: isCompleted,
+             progress: isCompleted ? h.goal : 0
+           };
+        }
+        return h;
+      }));
 
-    await supabase.from("habit_completions").upsert({
-      habit_id: habitId,
-      user_id: session.user.id,
-      completion_date: today,
-      completed: true,
-    });
+      await toggleHabitCompletion(habitId);
+      // Update streak silently (implied logic: if all done, streak might increase, 
+      // but fetchGlobalStreak is expensive to run every click. 
+      // Let's re-fetch streak on next mount or if we want real-time we can call it here.)
+      const newStreak = await fetchGlobalStreak();
+      setStreak(newStreak);
+      
+    } catch (error) {
+      console.error("Error interacting with habit:", error);
+      // Revert on error
+      const data = await fetchHabitsWithStatus();
+       // @ts-ignore
+      setHabits(data);
+    }
   };
 
   /* ---------------------------
@@ -134,6 +177,8 @@ export default function App() {
               >
                 <HabitsScreen
                   habits={habits}
+                  streak={streak}
+                  userName={userName}
                   onCompleteHabit={handleCompleteHabit}
                   onNavigate={setCurrentScreen}
                 />

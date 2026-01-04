@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
+import { signInWithGoogle } from "../lib/auth";
 
 type Props = {
   onLogin: () => void;
@@ -61,11 +62,8 @@ export function LoginScreen({ onLogin }: Props) {
         return;
       }
 
-      // CREATE STREAK
-      await supabase.from("streaks").insert({
-        user_id: userId,
-        current_streak: 0,
-      });
+      // STREAK managed dynamically now
+
 
       setLoading(false);
       onLogin();
@@ -132,6 +130,23 @@ export function LoginScreen({ onLogin }: Props) {
         />
 
         {error && <p className="text-red-400 text-sm">{error}</p>}
+
+        <button
+          onClick={() => signInWithGoogle()}
+          className="w-full bg-white text-black py-3 rounded-xl font-medium flex items-center justify-center gap-2 mb-4"
+        >
+          <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5" alt="Google" />
+          Sign in with Google
+        </button>
+
+        <div className="relative mb-4">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-gray-600" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-[#2a1f19] px-2 text-gray-400">Or continue with</span>
+          </div>
+        </div>
 
         <button
           onClick={handleSubmit}

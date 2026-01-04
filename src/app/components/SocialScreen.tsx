@@ -122,7 +122,13 @@ export function SocialScreen({ onNavigate }: SocialScreenProps) {
     loadSocialData();
   }, []);
 
-  if (!currentUser) return null;
+  if (!currentUser) {
+      return (
+        <div className="min-h-screen bg-[#1a1410] flex items-center justify-center text-white">
+            Loading Stats...
+        </div>
+      );
+  }
 
   /* ---------------------------
      FILTERED GROUPS (TS SAFE)
@@ -147,7 +153,27 @@ export function SocialScreen({ onNavigate }: SocialScreenProps) {
           <ChevronLeft size={24} />
         </button>
         <h1 className="text-xl font-semibold">Accountability Board</h1>
-        <Plus size={24} className="text-[#ff5722]" />
+        <button 
+          onClick={async () => {
+            const shareData = {
+              title: "Join me on Wyvern",
+              text: "Building better habits together! Join me on Wyvern.",
+              url: window.location.href, // Or a specific invite link
+            };
+            try {
+              if (navigator.share) {
+                await navigator.share(shareData);
+              } else {
+                await navigator.clipboard.writeText(shareData.url);
+                alert("Link copied to clipboard!");
+              }
+            } catch (err) {
+              console.error("Error sharing:", err);
+            }
+          }}
+        >
+          <Plus size={24} className="text-[#ff5722]" />
+        </button>
       </div>
 
       <div className="px-5 pb-6 space-y-6">

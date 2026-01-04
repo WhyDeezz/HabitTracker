@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { X, ChevronRight, User } from 'lucide-react';
-import * as Switch from '@radix-ui/react-switch';
 
 interface CreateHabitScreenProps {
   onBack: () => void;
@@ -130,7 +129,12 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
             <label className="text-sm text-[#8a7a6e] uppercase tracking-wide">
               Frequency
             </label>
-            <button className="text-sm text-[#ff5722]">Daily</button>
+            <button 
+              onClick={() => setSelectedDays([1, 2, 3, 4, 5, 6, 7])}
+              className="text-sm text-[#ff5722]"
+            >
+              Daily
+            </button>
           </div>
           <div className="flex gap-2 justify-between">
             {days.map((day) => (
@@ -152,7 +156,11 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
         {/* Reminder */}
         <div className="bg-[#2a1f19] rounded-xl p-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div 
+              role="button"
+              onClick={() => setReminderEnabled(!reminderEnabled)}
+              className={`flex items-center gap-3 flex-1 ${!reminderEnabled && 'opacity-50'}`}
+            >
               <div className="w-10 h-10 rounded-full bg-[#ff5722]/20 flex items-center justify-center">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                   <path
@@ -166,11 +174,20 @@ export function CreateHabitScreen({ onBack, onCreate }: CreateHabitScreenProps) 
               </div>
               <div>
                 <p className="font-medium">Reminder</p>
-                <p className="text-sm text-[#8a7a6e]">9:00 AM Daily</p>
+                <p className="text-sm text-[#8a7a6e]">{reminderEnabled ? "9:00 AM Daily" : "Off"}</p>
               </div>
             </div>
-            <button className="text-[#8a7a6e]">
-              <ChevronRight size={20} />
+            <button 
+                onClick={() => setReminderEnabled(!reminderEnabled)}
+                className={`w-12 h-6 rounded-full transition-colors relative ${
+                  reminderEnabled ? 'bg-[#ff5722]' : 'bg-[#3d2f26]'
+                }`}
+            >
+              <div 
+                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${
+                  reminderEnabled ? 'left-7' : 'left-1'
+                }`} 
+              />
             </button>
           </div>
         </div>

@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 
 interface Habit {
   id: string;
-  microIdentity: string;
+  microIdentity: string | null;
   name: string;
   progress: number;
   goal: number;
@@ -18,14 +18,13 @@ interface HabitCardProps {
 
 export function HabitCard({ habit, onComplete }: HabitCardProps) {
   const [holdProgress, setHoldProgress] = useState(0);
-  const [isHolding, setIsHolding] = useState(false);
-  const holdTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const progressTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // removed unused isHolding state
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const startHold = () => {
     if (habit.completed) return;
     
-    setIsHolding(true);
     let progress = 0;
     
     progressTimerRef.current = setInterval(() => {
@@ -36,7 +35,6 @@ export function HabitCard({ habit, onComplete }: HabitCardProps) {
         clearInterval(progressTimerRef.current!);
         onComplete();
         setHoldProgress(0);
-        setIsHolding(false);
       }
     }, 30);
   };
@@ -48,7 +46,6 @@ export function HabitCard({ habit, onComplete }: HabitCardProps) {
     if (progressTimerRef.current) {
       clearInterval(progressTimerRef.current);
     }
-    setIsHolding(false);
     setHoldProgress(0);
   };
 

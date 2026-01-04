@@ -5,7 +5,7 @@ import { MentalModelCard } from './MentalModelCard';
 
 interface Habit {
   id: string;
-  microIdentity: string;
+  microIdentity: string | null;
   name: string;
   progress: number;
   goal: number;
@@ -14,12 +14,13 @@ interface Habit {
 
 interface HabitsScreenProps {
   habits: Habit[];
+  streak: number;
+  userName: string;
   onCompleteHabit: (id: string) => void;
   onNavigate: (screen: 'habits' | 'create' | 'profile' | 'social') => void;
 }
 
-export function HabitsScreen({ habits, onCompleteHabit, onNavigate }: HabitsScreenProps) {
-  const streakDays = 12;
+export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onNavigate }: HabitsScreenProps) {
   const hasIncompleteHabits = habits.some(h => !h.completed);
 
   return (
@@ -30,7 +31,7 @@ export function HabitsScreen({ habits, onCompleteHabit, onNavigate }: HabitsScre
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-pink-500" />
           <div>
             <p className="text-sm text-[#b5a79a]">Welcome back,</p>
-            <p className="font-medium">Alex</p>
+            <p className="font-medium">{userName}</p>
           </div>
         </div>
         <button 
@@ -56,7 +57,7 @@ export function HabitsScreen({ habits, onCompleteHabit, onNavigate }: HabitsScre
         >
           <Flame size={64} className="text-[#ff5722]" fill="#ff5722" />
         </motion.div>
-        <h1 className="text-3xl font-bold mb-2">{streakDays} Day Streak</h1>
+        <h1 className="text-3xl font-bold mb-2">{streak} Day Streak</h1>
         <p className="text-[#b5a79a]">Keep the fire burning!</p>
       </div>
 

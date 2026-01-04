@@ -10,6 +10,7 @@ import {
 import * as Switch from "@radix-ui/react-switch";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { fetchGlobalStreak } from "../lib/habits";
 
 type Screen = "habits" | "create" | "profile" | "social";
 
@@ -44,20 +45,25 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
         .from("profiles")
         .select("id, display_name, username")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
 
       if (profileData) {
         setProfile(profileData);
+      } else {
+        // Fallback to auth metadata if profile row missing
+        setProfile({
+            id: user.id,
+            display_name: user.user_metadata.full_name || user.email?.split('@')[0] || "User",
+            username: null
+        });
       }
 
-      const { data: streakData } = await supabase
-        .from("streaks")
-        .select("current_streak")
-        .eq("user_id", user.id)
-        .single();
-
-      if (streakData) {
-        setStreak(streakData.current_streak);
+      // Use calculated streak instead of table
+      try {
+        const currentStreak = await fetchGlobalStreak();
+        setStreak(currentStreak);
+      } catch (err) {
+        console.error("Error fetching streak:", err);
       }
     };
 
@@ -90,7 +96,13 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
     await supabase.auth.signOut();
   };
 
-  if (!profile) return null;
+  if (!profile) {
+      return (
+        <div className="min-h-screen bg-[#1a1410] flex items-center justify-center text-white">
+            Loading Profile...
+        </div>
+      );
+  }
 
   return (
     <div className="min-h-screen">
