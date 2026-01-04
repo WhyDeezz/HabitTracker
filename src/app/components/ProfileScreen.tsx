@@ -35,32 +35,70 @@ export function ProfileScreen({ onNavigate }: ProfileScreenProps) {
   /* ---------------------------
      LOAD PROFILE + STREAK
   ---------------------------- */
+  /* ---------------------------
+     LOAD PROFILE + STREAK
+  ---------------------------- */
   useEffect(() => {
     const loadProfile = async (): Promise<void> => {
+      console.log('Loading profile...');
       const {
         data: { user },
       } = await supabase.auth.getUser();
 
-      if (!user) return;
+      if (!user) {
+          console.log('No user session found.');
+          return;
+      }
+      console.log('User found:', user.id);
 
-      const { data: profileData } = await supabase
+      // Fetch profile from DB
+      const { data: profileData, error: fetchError } = await supabase
         .from("profiles")
         .select("id, display_name, username")
         .eq("id", user.id)
         .maybeSingle();
 
-      if (profileData) {
-        setProfile(profileData);
-      } else {
-        // Fallback to auth metadata if profile row missing
-        setProfile({
-            id: user.id,
-            display_name: user.user_metadata.full_name || user.email?.split('@')[0] || "User",
-            username: null
-        });
+      if (fetchError) {
+          console.error("Error fetching profile:", fetchError);
       }
 
-      // Use calculated streak instead of table
+      if (profileData) {
+        console.log('Profile found in DB:', profileData);
+        setProfile(profileData);
+      } else {
+        console.log('Profile missing in DB. Attempting to create...');
+        
+        // Profile missing (Google Auth or trigger failed). Create now.
+        const newProfile = {
+            id: user.id,
+            display_name: user.user_metadata.full_name || user.email?.split('@')[0] || "User",
+            username: user.email?.split('@')[0] || null
+        };
+        
+        // Optimistic update
+        setProfile(newProfile);
+        
+        // Persist to DB
+        const { error: insertError } = await supabase
+            .from("profiles")
+            .upsert(newProfile)
+            .select() // important to confirm write
+            .single();
+            
+        if (insertError) {
+             console.error("FATAL: Error creating profile:", insertError);
+             // Alert user if it's a permission issue
+             if (insertError.code === '42501' || insertError.message.includes("row-level security")) {
+                 alert(`Database Permission Error: Cannot save profile.\n\nPlease run the SQL I provided to fix RLS policies.\n\nError: ${insertError.message}`);
+             } else {
+                 alert(`Failed to save profile: ${insertError.message}`);
+             }
+        } else {
+            console.log('Profile successfully created in DB!');
+        }
+      }
+
+      // Use calculated streak
       try {
         const currentStreak = await fetchGlobalStreak();
         setStreak(currentStreak);

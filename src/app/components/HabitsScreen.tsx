@@ -1,4 +1,4 @@
-import { Flame, Settings, Plus } from 'lucide-react';
+import { Flame, Settings, Plus, Check } from 'lucide-react';
 import { motion } from 'motion/react';
 import { HabitCard } from './HabitCard';
 import { MentalModelCard } from './MentalModelCard';
@@ -60,6 +60,65 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
         </motion.div>
         <h1 className="text-3xl font-bold mb-2">{streak} Day Streak</h1>
         <p className="text-[#b5a79a]">Keep the fire burning!</p>
+      </div>
+
+      {/* Date & Weekly Status */}
+      <div className="mb-8">
+        <div className="flex items-end justify-between mb-4">
+             <div>
+                 <p className="text-xs font-medium text-[#ff5722] uppercase tracking-wider mb-1">
+                    {new Date().getFullYear()}
+                 </p>
+                 <h2 className="text-2xl font-bold text-white leading-none">
+                    {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+                 </h2>
+             </div>
+             {/* Completion Status Badge */}
+             {habits.length > 0 && !hasIncompleteHabits && (
+                 <div className="bg-[#ff5722]/20 text-[#ff5722] px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 animate-in fade-in slide-in-from-right-4">
+                     <Flame size={12} fill="#ff5722" />
+                     DAY COMPLETE
+                 </div>
+             )}
+        </div>
+
+        {/* Weekly Calendar Row */}
+        <div className="flex justify-between items-center bg-[#2a1f19]/50 p-4 rounded-2xl border border-[#3d2f26]">
+          {Array.from({ length: 7 }).map((_, i) => {
+              const date = new Date();
+              // Adjust so it shows surrounding week or just last 7 days? 
+              // Let's show current week (Mon-Sun) or just last 6 days + today?
+              // User said "how long the streak has been going". 
+              // Let's do a simple "Last 6 days + Today" for context.
+              date.setDate(date.getDate() - (6 - i));
+              
+              const isToday = i === 6;
+              const dayName = date.toLocaleDateString('en-US', { weekday: 'narrow' });
+              const dayNum = date.getDate();
+              
+              // Logic: specific style for Today if all done
+              const isTodayDone = isToday && !hasIncompleteHabits && habits.length > 0;
+              
+              return (
+                  <div key={i} className="flex flex-col items-center gap-2">
+                      <span className="text-[10px] text-[#8a7a6e] font-medium">{dayName}</span>
+                      <div 
+                        className={`
+                            w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-500
+                            ${isToday 
+                                ? (isTodayDone 
+                                    ? 'bg-[#ff5722] text-white shadow-[0_0_15px_rgba(255,87,34,0.5)] scale-110' 
+                                    : 'bg-white text-black scale-110')
+                                : 'bg-[#3d2f26] text-[#8a7a6e]'
+                            }
+                        `}
+                      >
+                          {isTodayDone ? <Check size={14} strokeWidth={4} /> : dayNum}
+                      </div>
+                  </div>
+              );
+          })}
+        </div>
       </div>
 
       {/* Today's Focus Label */}

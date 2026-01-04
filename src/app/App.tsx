@@ -33,19 +33,58 @@ export default function App() {
      AUTH SESSION (PERSISTENT)
   ---------------------------- */
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    const initSession = async () => {
+      const { data } = await supabase.auth.getSession();
       setSession(data.session);
+      
+      if (data.session?.user) {
+         await ensureProfileExists(data.session.user);
+      }
+      
       setAuthLoading(false);
-    });
+    };
+
+    initSession();
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
       setSession(session);
+      if (session?.user) {
+          await ensureProfileExists(session.user);
+      }
     });
 
     return () => subscription.unsubscribe();
   }, []);
+
+  const ensureProfileExists = async (user: any) => {
+      // Check if profile exists
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', user.id)
+        .maybeSingle();
+      
+      if (!profile) {
+          console.log("No profile found on init. Creating...");
+          const newProfile = {
+            id: user.id,
+            display_name: user.user_metadata.full_name || user.email?.split('@')[0] || "User",
+            username: user.email?.split('@')[0] || null
+          };
+
+          const { error } = await supabase
+            .from("profiles")
+            .upsert(newProfile);
+            
+          if (error) {
+              console.error("Error auto-creating profile:", error);
+          } else {
+              console.log("Profile auto-created successfully.");
+          }
+      }
+  };
 
   /* ---------------------------
      LOAD HABITS & STREAK
