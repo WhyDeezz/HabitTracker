@@ -1,3 +1,4 @@
+import React from 'react';
 import { Flame, Plus, Check, Menu } from 'lucide-react';
 import { motion } from 'motion/react';
 import { HabitCard } from './HabitCard';
@@ -23,6 +24,14 @@ interface HabitsScreenProps {
 
 export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDeleteHabit, onNavigate }: HabitsScreenProps) {
   const hasIncompleteHabits = habits.some(h => !h.completed);
+
+  // Random Rotation on Mount (changes every time you visit)
+  const [dailyModel, setDailyModel] = React.useState(MENTAL_MODELS[0]);
+  
+  React.useEffect(() => {
+     const randomIndex = Math.floor(Math.random() * MENTAL_MODELS.length);
+     setDailyModel(MENTAL_MODELS[randomIndex]);
+  }, []);
 
   return (
     <div className="px-5 pt-6">
@@ -149,26 +158,43 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
       </button>
 
       {/* Mental Models Section */}
-      <div className="mb-6">
+      <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">Mental Models</h2>
-          <button className="text-sm text-[#ff5722]">View All</button>
+          <h2 className="text-lg font-semibold">Daily Mental Model</h2>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2 -mx-5 px-5 scrollbar-hide">
-          <MentalModelCard
-            image="https://images.unsplash.com/photo-1547476547-82f7fbe9988f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGlkZW50aXR5JTIwbWluZHNldHxlbnwxfHx8fDE3Njc0NTM5ODR8MA&ixlib=rb-4.1.0&q=80&w=400"
-            duration="2 min read"
-            title="Identity Shifting"
-            subtitle="How to become the person who naturally does the habit"
-          />
-          <MentalModelCard
-            image="https://images.unsplash.com/photo-1752485290014-67e3cccfcd11?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaW5pbWFsaXN0JTIwZW52aXJvbm1lbnQlMjBjYWxtfGVufDF8fHx8MTc2NzQ1Mzk4NHww&ixlib=rb-4.1.0&q=80&w=400"
-            duration="3 min read"
-            title="Environment Design"
-            subtitle="Design your space to make habits inevitable"
-          />
-        </div>
+        
+        <MentalModelCard 
+           category={dailyModel.category}
+           quote={dailyModel.quote}
+        />
       </div>
     </div>
   );
 }
+
+// DATA: 13 Mental Models for Rotation
+const MENTAL_MODELS = [
+    // Category A: The "Elastic" mindset
+    { category: "ELASTIC MINDSET", quote: "Bad day? Just do the Mini version. One pushup is better than zero." },
+    { category: "ELASTIC MINDSET", quote: "Don't break the chain. If you can't run a mile, walk a block." },
+    { category: "ELASTIC MINDSET", quote: "Focus on the identity, not the outcome. Today, you are a person who doesn't miss." },
+    { category: "ELASTIC MINDSET", quote: "A 10-minute workout beats the 60-minute workout you didn't do." },
+    
+    // Category B: The "Two-Day Rule"
+    { category: "THE TWO-DAY RULE", quote: "Missing once is an accident. Missing twice is the start of a new habit. Don't miss today." },
+    { category: "THE TWO-DAY RULE", quote: "Your streak isn't a number; it's a momentum. If it falls to 0, pick it up immediately." },
+    { category: "THE TWO-DAY RULE", quote: "Life happens. Use your Streak Freeze wisely, but never miss two days in a row." },
+    
+    // Category C: Habit Stacking
+    // Removed the "placeholder" style quote as requested
+    { category: "HABIT STACKING", quote: "Design your environment. Make the cue for your habit impossible to miss." },
+    { category: "HABIT STACKING", quote: "Small habits + Consistency + Time = Radical Transformation." },
+    
+    // Category D: Social Accountability
+    { category: "SOCIAL ACCOUNTABILITY", quote: "Your friends are watching. Show them what showing up looks like." },
+    { category: "SOCIAL ACCOUNTABILITY", quote: "Accountability is the shortcut to willpower. Check in so they don't have to nudge you." },
+    { category: "SOCIAL ACCOUNTABILITY", quote: "A shared habit is twice as likely to stick. Invite a 'Streak Partner' today." },
+    
+    // Extra to make 13/Rotation
+    { category: "THE 1% RULE", quote: "Improving by 1% everyday results in being 37x better by the end of the year." }
+];

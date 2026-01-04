@@ -109,8 +109,10 @@ export default function App() {
       }
     };
 
-    loadData();
-  }, [session]);
+    if (session && currentScreen === 'habits') {
+        loadData();
+    }
+  }, [session, currentScreen]);
 
   const userName = session?.user?.user_metadata?.full_name || session?.user?.email?.split('@')[0] || "User";
 
