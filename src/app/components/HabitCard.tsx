@@ -56,23 +56,23 @@ export function HabitCard({ habit, onComplete, onDelete }: HabitCardProps) {
       animate={{ opacity: 1, y: 0 }}
       className="bg-[#2a1f19] rounded-2xl p-4 shadow-lg relative overflow-hidden"
     >
+      {/* Trash Button - Absolute Top Right */}
+      <button 
+        onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+        }}
+        className="absolute top-3 right-3 p-1.5 hover:bg-[#3d2f26] rounded-full transition-colors text-[#8a7a6e] hover:text-red-400 z-20"
+      >
+          <Trash2 size={16} />
+      </button>
+
       {/* Micro-identity Badge */}
-      <div className="flex items-start justify-between mb-3">
+      <div className="flex items-start justify-between mb-3 pr-8">
         <span className="inline-block px-3 py-1.5 bg-[#3d2f26] text-[#b5a79a] text-xs rounded-full">
           {habit.microIdentity}
         </span>
         <div className="flex items-center gap-2">
-            {!habit.completed && (
-                <button 
-                  onClick={(e) => {
-                      e.stopPropagation();
-                      if (window.confirm("Delete this habit?")) onDelete();
-                  }}
-                  className="p-1.5 hover:bg-[#3d2f26] rounded-full transition-colors text-[#8a7a6e] hover:text-red-400"
-                >
-                    <Trash2 size={16} />
-                </button>
-            )}
             {habit.completed && (
             <div className="w-8 h-8 rounded-full bg-[#ff5722] flex items-center justify-center">
                 <Check size={16} className="text-white" strokeWidth={3} />

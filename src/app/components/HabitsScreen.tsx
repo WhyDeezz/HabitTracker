@@ -3,6 +3,16 @@ import { Flame, Plus, Check, Menu } from 'lucide-react';
 import { motion } from 'motion/react';
 import { HabitCard } from './HabitCard';
 import { MentalModelCard } from './MentalModelCard';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "./ui/alert-dialog";
 
 interface Habit {
   id: string;
@@ -32,6 +42,16 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
      const randomIndex = Math.floor(Math.random() * MENTAL_MODELS.length);
      setDailyModel(MENTAL_MODELS[randomIndex]);
   }, []);
+
+  // Delete State
+  const [habitToDelete, setHabitToDelete] = React.useState<string | null>(null);
+
+  const confirmDelete = () => {
+    if (habitToDelete) {
+        onDeleteHabit(habitToDelete);
+        setHabitToDelete(null);
+    }
+  };
 
   return (
     <div className="px-5 pt-6">
@@ -95,17 +115,12 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
         <div className="flex justify-between items-center bg-[#2a1f19]/50 p-4 rounded-2xl border border-[#3d2f26]">
           {Array.from({ length: 7 }).map((_, i) => {
               const date = new Date();
-              // Adjust so it shows surrounding week or just last 7 days? 
-              // Let's show current week (Mon-Sun) or just last 6 days + today?
-              // User said "how long the streak has been going". 
-              // Let's do a simple "Last 6 days + Today" for context.
               date.setDate(date.getDate() - (6 - i));
               
               const isToday = i === 6;
               const dayName = date.toLocaleDateString('en-US', { weekday: 'narrow' });
               const dayNum = date.getDate();
               
-              // Logic: specific style for Today if all done
               const isTodayDone = isToday && !hasIncompleteHabits && habits.length > 0;
               
               return (
@@ -138,14 +153,28 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
 
       {/* Habit Cards */}
       <div className="space-y-4 mb-8">
-        {habits.map((habit) => (
-          <HabitCard
-            key={habit.id}
-            habit={habit}
-            onComplete={() => onCompleteHabit(habit.id)}
-            onDelete={() => onDeleteHabit(habit.id)}
-          />
-        ))}
+        {habits.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="mb-4 text-[#ffe8d6]">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                    </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-[#ffe8d6] mb-2">Start your journey</h3>
+                <p className="text-[#8a7a6e] max-w-[200px]">
+                    Add your first daily habit to begin building your streak
+                </p>
+            </div>
+        ) : (
+            habits.map((habit) => (
+            <HabitCard
+                key={habit.id}
+                habit={habit}
+                onComplete={() => onCompleteHabit(habit.id)}
+                onDelete={() => setHabitToDelete(habit.id)} 
+            />
+            ))
+        )}
       </div>
 
       {/* Add Habit Button */}
@@ -168,6 +197,22 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
            quote={dailyModel.quote}
         />
       </div>
+
+      {/* Alert Dialog */}
+      <AlertDialog open={!!habitToDelete} onOpenChange={(open) => !open && setHabitToDelete(null)}>
+        <AlertDialogContent className="bg-[#2a1f19] border-[#3d2f26] text-[#ffe8d6]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Delete Habit?</AlertDialogTitle>
+            <AlertDialogDescription className="text-[#8a7a6e]">
+              This will permanently delete this habit. Your historical streak will be preserved, but today's progress for this habit will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-transparent border-[#3d2f26] text-[#b5a79a] hover:bg-[#3d2f26] hover:text-white">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-500 hover:bg-red-600 text-white border-0">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

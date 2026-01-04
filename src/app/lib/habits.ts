@@ -41,8 +41,17 @@ export const fetchHabitsWithStatus = async () => {
 
   if (completionsError) throw completionsError;
 
-  // Merge habits with their completion status
-  return habits.map((habit) => {
+  // Merge habits with their completion status status AND filter by active day
+  const currentDayName = new Date().toLocaleDateString('en-US', { weekday: 'short' }); // "Mon", "Tue"...
+
+  return habits
+    .filter(habit => {
+        // If active_days is missing/undefined, assume daily (backwards compatibility). 
+        // Or if it matches current day.
+        if (!habit.active_days || habit.active_days.length === 0) return true;
+        return habit.active_days.includes(currentDayName);
+    })
+    .map((habit) => {
     const todayCompletion = completions?.find((c) => c.habit_id === habit.id);
     return {
       id: habit.id,
