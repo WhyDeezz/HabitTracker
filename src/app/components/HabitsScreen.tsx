@@ -14,13 +14,13 @@ import {
   AlertDialogTitle,
 } from "./ui/alert-dialog";
 
-interface Habit {
+export interface Habit {
   id: string;
   microIdentity: string | null;
   name: string;
-  progress: number;
+  micro_identity: string | null;
   goal: number;
-  completed: boolean;
+  completed_today: boolean;
 }
 
 interface HabitsScreenProps {
@@ -72,18 +72,16 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
         </button>
       </div>
 
-      {/* Streak Section */}
+      {/* Streak */}
       <div className="flex flex-col items-center mb-8">
-        <motion.div 
+        <motion.div
           className="mb-4"
-          animate={hasIncompleteHabits ? {
-            scale: [1, 1.05, 1],
-          } : {}}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
+          animate={
+            hasIncompleteHabits
+              ? { scale: [1, 1.05, 1] }
+              : { scale: 1 }
+          }
+          transition={{ duration: 2, repeat: Infinity }}
         >
           <Flame size={64} className="text-[#ff5722]" fill="#ff5722" />
         </motion.div>
@@ -148,10 +146,12 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
       {/* Today's Focus Label */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold">Today's Focus</h2>
-        <span className="text-sm text-[#ff5722]">{habits.filter(h => !h.completed).length} Remaining</span>
+        <span className="text-sm text-[#ff5722]">
+          {remainingCount} Remaining
+        </span>
       </div>
 
-      {/* Habit Cards */}
+      {/* Habits */}
       <div className="space-y-4 mb-8">
         {habits.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -177,7 +177,7 @@ export function HabitsScreen({ habits, streak, userName, onCompleteHabit, onDele
         )}
       </div>
 
-      {/* Add Habit Button */}
+      {/* Add Habit */}
       <button
         onClick={() => onNavigate('create')}
         className="w-full bg-[#2a1f19] hover:bg-[#3d2f26] border border-[#3d2f26] rounded-2xl p-4 flex items-center justify-center gap-2 transition-colors mb-6 cursor-pointer"
